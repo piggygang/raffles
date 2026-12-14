@@ -1,3 +1,5 @@
+> Moved to [piggygang/applications](https://github.com/piggygang/applications) → [`apps/raffles`](https://github.com/piggygang/applications/tree/main/apps/raffles)
+
 # Piggy Raffles
 
 Free raffles for holders of the three Piggy collections — nobody ever pays to enter. The product spec and system architecture live in [`docs/`](docs/).
