@@ -259,7 +259,7 @@ jobs:
       - run: cargo clippy --locked --no-default-features --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo test --locked --no-default-features
-      # The indexer and raffles-services are on Rust 1.90.
+      # The indexer and the crank are on Rust 1.90.
       - run: cargo +1.90 build --locked
 
   # The TypeScript client, clients/ts: generated from the IDL of record, never

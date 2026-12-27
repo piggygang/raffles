@@ -1,5 +1,5 @@
 # The drift check, for the repositories that build against the raffles
-# program: the indexer, raffles-services and the app (docs/releases.md).
+# program: the indexer, the crank and the app (docs/releases.md).
 #
 # Pin it to the release whose IDL the repository vendored:
 #

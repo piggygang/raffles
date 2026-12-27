@@ -1011,7 +1011,7 @@ The script refuses to deploy when:
 - the authority keypair doesn't match the program's upgrade authority on devnet
 - `HEAD` moves while it builds
 
-It upgrades the program when it exists, and does the first deploy otherwise. After deploying, it checks that the on-chain hash matches the build. Then it records the deployment in `deployments.json`: the release, the commit, the slot and the hashes. Commit that file: it tells the indexer, raffles-services and the app which interface devnet speaks. An `--untagged` deployment is recorded without a version, so they can tell that no release describes it ([docs/releases.md](docs/releases.md), section 3).
+It upgrades the program when it exists, and does the first deploy otherwise. After deploying, it checks that the on-chain hash matches the build. Then it records the deployment in `deployments.json`: the release, the commit, the slot and the hashes. Commit that file: it tells the indexer, the crank and the app which interface devnet speaks. An `--untagged` deployment is recorded without a version, so they can tell that no release describes it ([docs/releases.md](docs/releases.md), section 3).
 
 The public devnet RPC rate-limits the write transactions of a deploy, so set `RAFFLES_DEVNET_RPC_URL` to a Helius devnet URL. The build image is `linux/amd64`, so it runs under emulation, and slower, on Apple Silicon. An interrupted deploy leaves a buffer account holding the SOL: reclaim it with `solana program close --buffers -k <authority keypair> -u devnet`.
 
@@ -1112,7 +1112,9 @@ The two spikes' programs are gone from the tree: `request_draw` and `fulfill_dra
 
 ## Contributing
 
-Open a pull request against `main`. [Changing the program](#changing-the-program) has the rules that keep the interface stable and the docs true, and [CI](#ci) the checks that every pull request has to pass. The pull request's title becomes its commit message: a single line in Conventional Commits form, such as `feat(program): add create_raffle with prize escrow`.
+Found a bug? [Open an issue](https://github.com/piggygang/raffles-program/issues) with the commit or the release, and how to reproduce it: best as a failing test ([Writing a test](#writing-a-test)), or as a transaction's signature. A vulnerability never goes into an issue: report it in private, as [SECURITY.md](SECURITY.md) says.
+
+To change something, open a pull request against `main`. [Changing the program](#changing-the-program) has the rules that keep the interface stable and the docs true, and [CI](#ci) the checks that every pull request has to pass. The pull request's title becomes its commit message: a single line in Conventional Commits form, such as `feat(program): add create_raffle with prize escrow`.
 
 A contribution comes in under the repository's own [MIT license](LICENSE), as section D.6 of [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) provides. There is no contributor license agreement to sign, and commits need no DCO sign-off. You keep the copyright in what you write.
 

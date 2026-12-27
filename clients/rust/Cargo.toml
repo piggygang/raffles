@@ -5,7 +5,7 @@ description = "PiggyGang Raffles: the program's IDL at one release, and the Rust
 repository = "https://github.com/piggygang/raffles-program"
 license = "MIT"
 edition = "2021"
-# The indexer and raffles-services build on Rust 1.90, and take this crate by
+# The indexer and the crank build on Rust 1.90, and take this crate by
 # its git tag. CI builds it on 1.90.
 rust-version = "1.90"
 publish = false
