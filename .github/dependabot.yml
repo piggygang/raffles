@@ -1,0 +1,96 @@
+# Dependabot's weekly pull requests for the dependencies that the manifests
+# name. A minor or a patch comes in one pull request per ecosystem, and a
+# major, or a crate's next 0.x, in one of its own. A release waits seven days
+# first: a bad one is usually found and pulled within that time.
+#
+# A fix for an advisory comes in a pull request of its own as soon as there is
+# one, for every crate and package of the lockfiles. Nothing here holds it
+# back: `cooldown`, and an `ignore` by `update-types`, are about the weekly
+# updates alone. So never ignore a dependency by its name alone, or by
+# `versions`.
+#
+# The `dependabot` tests hold this file to the lockfiles and to the exact
+# pins of the manifests (programs/raffles/tests/integration/dependabot.rs).
+version: 2
+updates:
+  - package-ecosystem: cargo
+    # Three workspaces, each with its own lockfile. `programs/*` are members
+    # of the root's.
+    directories:
+      - /
+      - /clients/rust
+      - /scripts/fixtures
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build(deps)
+    groups:
+      cargo:
+        update-types: [minor, patch]
+        # On its own: a new version can bring a plugin type, which fails the
+        # build until the claim and the create both say what it means.
+        exclude-patterns: [mpl-core]
+    ignore:
+      # Pinned to one version, and moved by hand with everything else that
+      # names it (CLAUDE.md, "Pins" and "One Solana SDK").
+      - dependency-name: anchor-lang
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: anchor-spl
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: mpl-token-metadata
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: orao-solana-vrf
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # The next minor needs Rust 1.97, and the program is on 1.95.
+      - dependency-name: litesvm
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: solana-account-decoder-client-types
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: solana-rpc-client
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: solana-rpc-client-api
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: solana-transaction-status-client-types
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # A major has to be the one that Anchor and LiteSVM are on.
+      - dependency-name: solana-*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: spl-*
+        update-types: ["version-update:semver-major"]
+      # What the SDK writes its accounts with. 3.0.0 is a `compile_error!`.
+      - dependency-name: bincode
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /clients/ts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build(deps)
+    # The released client's peer range stays as wide as it is.
+    versioning-strategy: increase-if-necessary
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      # Its major is Node's, `NODE_VERSION` in the workflows.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    # The workflows. The one composite action uses no other action.
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci(deps)
+    # Majors too: the workflows name an action by its major alone, `@v7`.
+    groups:
+      actions:
+        patterns: ["*"]

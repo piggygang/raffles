@@ -25,6 +25,7 @@ mod close_raffle;
 mod config;
 mod create;
 mod create_core;
+mod dependabot;
 mod documents;
 mod draw;
 mod edge_cases;
