@@ -728,6 +728,7 @@ What is at risk is the escrowed prizes: nobody deposits funds to enter, and no p
 
 - **In CI.** Clippy with the pedantic group and the restriction lints that keep arithmetic, indexing and other crates' enums honest, `unsafe_code` denied, `cargo audit` on all three lockfiles, and fuzz tests of a claim's batch, from the proofs' parsers to whole claims on the program's binary.
 - **Not on mainnet yet.** An external audit gates the mainnet deploy: section 13 of the checklist has the decision and the audit's scope.
+- **Found a vulnerability?** Report it in private, as [SECURITY.md](SECURITY.md) says, never in a public issue.
 
 ## Toolchain
 
@@ -801,7 +802,7 @@ The unit tests sit next to the code in `programs/raffles/src`: `state/`, `events
 | `vault` | The authority's instructions and the creates, sent as Squads v4 vault transactions |
 | `interface` | The committed IDL, the events document and the Rust client, against the program |
 | `edge_cases` | [docs/edge-cases.md](docs/edge-cases.md) against the tests: every row of the spec's §11 names the tests that show it, and each of them cites its row |
-| `security` | [docs/security.md](docs/security.md) against the code: every test it names exists, and it has every instruction, untyped account and ignored advisory, and the lints and jobs it rests on |
+| `security` | [docs/security.md](docs/security.md) against the code: every test it names exists, and it has every instruction, untyped account and ignored advisory, and the lints and jobs it rests on. [SECURITY.md](SECURITY.md) against `deployments.json`, too |
 
 ### Writing a test
 

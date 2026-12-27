@@ -281,7 +281,7 @@ The review found nothing else that the code doesn't already hold, or that sectio
 - **A new dependency** passes `cargo audit`. An advisory that reaches nothing the program ships is ignored in `.cargo/audit.toml` with its reason, and gets its row in section 11.
 - **A newer mpl-core crate** fails the build where a plugin type is new: put it on one side or the other, in both the claim and the create, with a test.
 - **The audit** gates the mainnet deploy, with this document and [instructions](instructions.md) as its brief, at a commit frozen after the fix of F-3. The first devnet deploy's gate takes this document as the checklist signed.
-- **A SECURITY.md** can point here for what the program defends and trusts.
+- **[SECURITY.md](../SECURITY.md)** is where a vulnerability gets reported, and points here for what the program defends and trusts. It stays at the repository's root: without it GitHub shows this document as the security policy. It says that the program is unaudited and devnet-only until a mainnet deployment is recorded, and the `security` tests hold it to that.
 
 ## 16. Tests
 
@@ -295,6 +295,7 @@ cargo test -p raffles --test integration security   # after anchor build
   - Section 4's second table names each `UncheckedAccount` of an accounts struct under `src/instructions` once, and nothing else.
   - Each section's items are numbered from 1, in order, and no ID is used twice.
   - Section 11 lists each advisory that `.cargo/audit.toml` ignores, and no other.
+  - SECURITY.md says how to report a vulnerability in private, and calls the program unaudited and devnet-only for as long as `deployments.json` records no mainnet deployment.
   - The lints and the CI jobs that ARI-4, OTH-4, OTH-5 and OTH-10 rest on are on: the workspace's lints, the release build's overflow checks, Clippy with `-D warnings`, and the `audit` job on all three lockfiles.
   - Each job of `ci.yml` runs on GitHub's runner, or on the organization's behind the check that sends a fork's pull request and a release's tag to GitHub's, with a timeout. No workflow names a secret, and the job that publishes a release is on GitHub's runner.
 - **The fuzz tests** run with the rest. A longer run, or other cases:

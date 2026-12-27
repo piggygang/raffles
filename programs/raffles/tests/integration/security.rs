@@ -6,6 +6,8 @@
 //! CI jobs that its items rest on have to be on, and the jobs have to run
 //! where section 11 says. So the checklist can't miss an instruction, an
 //! account or an advisory that the code gains, or cite a test that is gone.
+//! And SECURITY.md, the policy that GitHub shows, has to say how to report a
+//! vulnerability, and what the program is today.
 
 const DOCUMENT: &str = include_str!("../../../../docs/security.md");
 const INSTRUCTIONS: &str = include_str!("../../../../docs/instructions.md");
@@ -20,6 +22,11 @@ const AUDIT: &str = include_str!("../../../../.cargo/audit.toml");
 const INTEGRATION: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/integration");
 /// The program's sources, with its unit tests.
 const SOURCE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+
+/// The security policy. It has to be at the root: GitHub looks there before
+/// `docs/`, where it would take the checklist for the policy.
+const POLICY: &str = include_str!("../../../../SECURITY.md");
+const DEPLOYMENTS: &str = include_str!("../../../../deployments.json");
 
 /// One table of a document: the heading it is under, its header's cells,
 /// and its rows' cells, each as written.
@@ -377,6 +384,33 @@ fn the_document_lists_every_advisory_that_cargo_audit_ignores() {
     assert!(!ignored.is_empty());
     assert!(ignored.iter().all(|id| id.starts_with("RUSTSEC-")));
     assert_eq!(documented, ignored);
+}
+
+/// The policy names both private ways to report, and no reader takes the
+/// program for audited or launched before it is. Once `deployments.json`
+/// records a mainnet deployment, the policy has to stop saying so.
+#[test]
+fn the_security_policy_says_how_to_report_and_what_the_program_is() {
+    for said in [
+        "https://github.com/piggygang/raffles-program/security/advisories/new",
+        "mailto:info@piggygang.net",
+        "never in a public issue",
+    ] {
+        assert!(POLICY.contains(said), "SECURITY.md doesn't say `{said}`");
+    }
+
+    let deployments: serde_json::Value = serde_json::from_str(DEPLOYMENTS).unwrap();
+    let mainnet = deployments["clusters"]["mainnet-beta"]["deployments"]
+        .as_array()
+        .unwrap();
+    for said in ["unaudited", "devnet-only until the mainnet launch"] {
+        assert_eq!(
+            POLICY.contains(said),
+            mainnet.is_empty(),
+            "SECURITY.md and `{said}`, with {} mainnet deployments recorded",
+            mainnet.len()
+        );
+    }
 }
 
 /// What ARI-4, OTH-4, OTH-5 and OTH-10 rest on: the workspace's lints, which
