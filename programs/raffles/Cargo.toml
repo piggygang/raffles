@@ -53,7 +53,7 @@ solana-sha256-hasher = { version = "3", features = ["sha2"] }
 # (0.15 breaks against it; 0.17+ needs the 4.3 runtime, which needs Rust 1.97).
 [dev-dependencies]
 # The Squads fixture account is in `solana account --output json` form.
-base64 = "0.22"
+base64 = "0.23"
 # The SlotHashes sysvar as the SDK's own type writes it, which a unit test
 # holds the program's reading of it to (src/vrf.rs).
 bincode = "1.3"
