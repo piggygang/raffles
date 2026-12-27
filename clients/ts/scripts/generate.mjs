@@ -4,6 +4,7 @@
 //                    errors and constants
 //   src/release.ts   the release the IDL belongs to
 //   idl/raffles.json the IDL itself, which the package exports as ./idl.json
+//   LICENSE          the repository's: npm packs one only from here
 //
 // Nothing it writes is committed. Run it through `npm run build`.
 
@@ -45,7 +46,8 @@ import { SEED_NAMES } from "./seed-names.mjs";
 import { UNLISTED_ADDRESSES } from "./unlisted-addresses.mjs";
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const idlPath = join(packageDir, "..", "..", "idls", "raffles.json");
+const repositoryDir = join(packageDir, "..", "..");
+const idlPath = join(repositoryDir, "idls", "raffles.json");
 
 const idl = JSON.parse(readFileSync(idlPath, "utf8"));
 const { version } = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
@@ -235,5 +237,6 @@ writeFileSync(
 
 mkdirSync(join(packageDir, "idl"), { recursive: true });
 copyFileSync(idlPath, join(packageDir, "idl", "raffles.json"));
+copyFileSync(join(repositoryDir, "LICENSE"), join(packageDir, "LICENSE"));
 
 console.log(`Generated the client of raffles ${version} (${idl.address}).`);

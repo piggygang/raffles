@@ -33,6 +33,8 @@ This repository is the Anchor program behind PiggyGang Raffles. It is the only s
 - [Dependencies](#dependencies)
 - [Layout](#layout)
 - [Further reading](#further-reading)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Quick start
 
@@ -954,7 +956,9 @@ A tag `vX.Y.Z` is a release. The program, the IDL and both clients share its ver
 | `raffles.json` | The IDL: `idls/raffles.json` at the tag |
 | `raffles.so` | The verifiable build, the one `scripts/deploy-devnet.sh` deploys |
 | `raffles-client.tgz` | The TypeScript client |
-| `SHA256SUMS` | The hashes of the three |
+| `LICENSE` | The repository's [license](#license) |
+| `LicenseRef-Metaplex-NFT-1.0.txt` | The license of the Metaplex crates that `raffles.so` is built with |
+| `SHA256SUMS` | The hashes of the others |
 
 The Rust client is the tag itself, as a git dependency. A release never changes: a fix is the next version. `deployments.json` says which release each cluster runs and since which slot, and it only grows.
 
@@ -1042,7 +1046,7 @@ Anchor 1.2.2 is built on the Solana 3 crates, and every dependency is aligned to
 - **One Solana SDK.** The Metaplex crates ask for `solana-program` 3, and `Cargo.lock` has it once. CI fails if a second `solana-program` appears: a dependency that brought another major version would bring a second SDK.
 - **LiteSVM** is 0.16, which runs the Agave 4.2 runtime. That is the newest that builds on Rust 1.95: 0.15 breaks against the 4.2 crates, and 0.17 and later need the 4.3 runtime, which needs Rust 1.97. The workspace uses resolver 3, so `cargo update` stays on versions that build with `rust-version`.
 - **Dependabot** opens grouped pull requests each week, for the three Rust workspaces, the TypeScript client and the workflows, and one for a security fix as soon as there is one. `.github/dependabot.yml` has what it leaves to a person: the exact pins, and the versions that need a newer Rust.
-- **Licenses.** Every dependency, the tests' and the build's included, is under a permissive license on `deny.toml`'s list, but four, each allowed alone with its reason: a crate in `deny.toml`, and an npm package in `scripts/licenses.sh`. `mpl-core` and `mpl-token-metadata` are under the Metaplex NFT Open Source License 1.0: Apache-2.0's terms, and a clause against a Competitive Product made by modifying their code. The program uses both unchanged, and the license asks that a copy of it goes with what is distributed of the program, its source and its binary. `webpki-roots`, in `scripts/fixtures` alone, is data under CDLA-Permissive-2.0, and `jsonify`, which Codama brings when it generates the TypeScript client, is in the public domain. No dependency is under a copyleft license: r-efi's "MIT OR Apache-2.0 OR LGPL-2.1-or-later" is taken as MIT.
+- **Licenses.** Every dependency, the tests' and the build's included, is under a permissive license on `deny.toml`'s list, but four, each allowed alone with its reason: a crate in `deny.toml`, and an npm package in `scripts/licenses.sh`. `mpl-core` and `mpl-token-metadata` are under the Metaplex NFT Open Source License 1.0: Apache-2.0's terms, and a clause against a Competitive Product made by modifying their code. The program uses both unchanged, and the license asks that a copy of it goes with what is distributed of the program, its source and its binary: [License](#license) has where that copy is. `webpki-roots`, in `scripts/fixtures` alone, is data under CDLA-Permissive-2.0, and `jsonify`, which Codama brings when it generates the TypeScript client, is in the public domain. No dependency is under a copyleft license: r-efi's "MIT OR Apache-2.0 OR LGPL-2.1-or-later" is taken as MIT.
 
 ## Layout
 
@@ -1065,6 +1069,7 @@ scripts/                              deploy-devnet.sh, fetch-programs.sh, the f
                                       and idl-drift.sh for releases
 scripts/fixtures/                     the devnet fixtures and the fixture raffle, its own workspace
 .github/actions/idl-drift/            the drift check, as an action for the consumers
+LICENSES/                             the Metaplex license, which goes with the program
 ```
 
 ## Further reading
@@ -1083,3 +1088,15 @@ scripts/fixtures/                     the devnet fixtures and the fixture raffle
 | [clients/ts/README.md](clients/ts/README.md) | The TypeScript client on its own |
 
 The two spikes' programs are gone from the tree: `request_draw` and `fulfill_draw` took over from the VRF spike's, and `claim_entries` from the claim spike's. The repository's history has both.
+
+## Contributing
+
+Open a pull request against `main`. [Changing the program](#changing-the-program) has the rules that keep the interface stable and the docs true, and [CI](#ci) the checks that every pull request has to pass. The pull request's title becomes its commit message: a single line in Conventional Commits form, such as `feat(program): add create_raffle with prize escrow`.
+
+A contribution comes in under the repository's own [MIT license](LICENSE), as section D.6 of [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) provides. There is no contributor license agreement to sign, and commits need no DCO sign-off. You keep the copyright in what you write.
+
+## License
+
+This repository is under the [MIT license](LICENSE): the program, both clients, the scripts, the tests and the documents.
+
+The program is built with `mpl-core` and `mpl-token-metadata`, which are under the Metaplex NFT Open Source License 1.0. That license asks for a copy of it with whatever is distributed of the program, so its text is in [LICENSES/LicenseRef-Metaplex-NFT-1.0.txt](LICENSES/LicenseRef-Metaplex-NFT-1.0.txt), and in each release beside `raffles.so`. [Dependencies](#dependencies) has the licenses of the others.

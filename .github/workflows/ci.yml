@@ -283,6 +283,8 @@ jobs:
         run: |
           npm pack --ignore-scripts
           mv piggygang-raffles-client-*.tgz raffles-client.tgz
+          # The build copied the repository's LICENSE here, and npm packed it.
+          tar -xzOf raffles-client.tgz package/LICENSE | cmp - ../../LICENSE
       - uses: actions/upload-artifact@v7
         with:
           name: ts-client

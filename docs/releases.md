@@ -24,7 +24,9 @@
 | `raffles.so` | The verifiable build, the one `scripts/deploy-devnet.sh` deploys | The GitHub release |
 | `raffles-client.tgz` | The TypeScript client, `@piggygang/raffles-client`: Codama's reading of the IDL, for `@solana/kit` | The GitHub release, and npm once it is switched on (section 6) |
 | `raffles-client`, the crate | The Rust client: the IDL, and what Anchor's `declare_program!` generates from it | The tag itself: a git dependency |
-| `SHA256SUMS` | sha256 of the three files | The GitHub release |
+| `LICENSE` | The repository's MIT license, which `raffles-client.tgz` has too | The GitHub release, and the tag's tree |
+| `LicenseRef-Metaplex-NFT-1.0.txt` | The Metaplex NFT Open Source License 1.0, of the `mpl-core` and `mpl-token-metadata` that `raffles.so` is built with. It asks for a copy of it with the binary. | The GitHub release, and the tag's tree, in `LICENSES/` |
+| `SHA256SUMS` | sha256 of the other files | The GitHub release |
 
 - **The IDL of record is `idls/raffles.json`.** It is committed, so a pull request that changes the interface shows it. Everything else derives from that file: both clients are generated from it and neither is written by hand, apart from the program's addresses in the Rust client, and a draw's seed and its winning entry in both.
 - **The IDL hash** is the sha256 of `raffles.json`'s bytes. `deployments.json` records it for every deployment.

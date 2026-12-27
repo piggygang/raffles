@@ -51,8 +51,10 @@ confidence-threshold = 0.95
 # copy of the license given with whatever is distributed, the source and the
 # program's binary (4a), and no Competitive Product made by modifying their
 # code (4c): the program uses both unchanged, and is no substitute for
-# either. The hash pins the text read on 2026-12-14, so another text fails
-# the check until someone reads it.
+# either. The copy is LICENSES/LicenseRef-Metaplex-NFT-1.0.txt, which each
+# release has too, and scripts/licenses.sh holds it to the crates' own. The
+# hash pins the text read on 2026-12-14, so another text fails the check
+# until someone reads it.
 [[licenses.clarify]]
 crate = "mpl-core"
 expression = "LicenseRef-Metaplex-NFT-1.0"
@@ -68,7 +70,3 @@ license-files = [{ path = "LICENSE", hash = 0xd3dacb8e }]
 crate = "solana-config-interface"
 expression = "Apache-2.0"
 license-files = [{ path = "LICENSE", hash = 0xd0891cfa }]
-
-[licenses.private]
-# The repository's own crates, which are unpublished.
-ignore = true

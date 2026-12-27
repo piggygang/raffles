@@ -1,8 +1,9 @@
 # Installed, generated or built: `npm ci && npm run build` makes them again
-# from the IDL of record.
+# from the IDL of record, and copies the root's LICENSE.
 /node_modules
 /src/generated
 /src/release.ts
 /idl
+/LICENSE
 /dist
 *.tgz

@@ -59,6 +59,6 @@ npm run build    # scripts/generate.mjs, then tsc
 npm test
 ```
 
-`npm run build` reads `idls/raffles.json`, the IDL of record, and writes `src/generated`, `src/release.ts`, `idl/` and `dist/`.
+`npm run build` reads `idls/raffles.json`, the IDL of record, and writes `src/generated`, `src/release.ts`, `idl/`, `dist/` and `LICENSE`, a copy of the repository's.
 
 The tests encode a value of every type in the IDL with a second implementation of Borsh, `tests/reference.mjs`, and require each generated codec to agree in both directions. They build every instruction too, and require its accounts to be where the IDL places them. They name nothing from the interface, so they need no change when it grows. `tests/draw.test.mjs` is the exception, for the one thing here that is written by hand from the interface: it holds a draw's seed to the values that the program's own test has.

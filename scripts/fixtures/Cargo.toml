@@ -3,6 +3,7 @@ name = "fixtures"
 version = "0.1.0"
 description = "Devnet stand-ins for the Piggy collections, prize assets and test wallets"
 repository = "https://github.com/piggygang/raffles-program"
+license = "MIT"
 edition = "2021"
 rust-version = "1.95"
 publish = false

@@ -2,6 +2,7 @@
   "name": "@piggygang/raffles-client",
   "version": "0.1.0",
   "description": "TypeScript client of the PiggyGang Raffles program, generated from its IDL with Codama",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/piggygang/raffles-program.git",

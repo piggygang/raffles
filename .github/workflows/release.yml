@@ -60,7 +60,11 @@ jobs:
           cp idls/raffles.json release/raffles.json
           cp built/raffles-verifiable/target/deploy/raffles.so release/raffles.so
           cp built/ts-client/raffles-client.tgz release/raffles-client.tgz
-          (cd release && sha256sum raffles.json raffles.so raffles-client.tgz > SHA256SUMS)
+          # The repository's license, and the one of the Metaplex crates that
+          # raffles.so is built with, which asks for a copy with the binary.
+          cp LICENSE LICENSES/LicenseRef-Metaplex-NFT-1.0.txt release/
+          (cd release && sha256sum raffles.json raffles.so raffles-client.tgz \
+            LICENSE LicenseRef-Metaplex-NFT-1.0.txt > SHA256SUMS)
           cat release/SHA256SUMS
 
       - name: Write the release notes
@@ -106,7 +110,7 @@ jobs:
           gh release download "$GITHUB_REF_NAME" --dir published
           cmp published/SHA256SUMS release/SHA256SUMS
           (cd published && sha256sum --check --strict SHA256SUMS)
-          [[ $(find published -type f | wc -l) -eq 4 ]]
+          [[ $(find published -type f | wc -l) -eq 6 ]]
 
       # Off until the repository variable NPM_PUBLISH is `true`: the package
       # needs its npm organization and a trusted publisher first

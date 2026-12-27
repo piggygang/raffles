@@ -8,6 +8,7 @@ exclude = ["scripts/fixtures", "clients"]
 resolver = "3"
 
 [workspace.package]
+license = "MIT"
 edition = "2021"
 rust-version = "1.95"
 

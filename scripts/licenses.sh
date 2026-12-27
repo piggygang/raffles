@@ -3,7 +3,9 @@
 # `licenses` job runs it: cargo-deny with deny.toml on the three Rust
 # workspaces, the program's, clients/rust's and scripts/fixtures', and every
 # package in the TypeScript client's lockfile to deny.toml's `allow` list.
-# The tests' and the build's dependencies count too.
+# The tests' and the build's dependencies count too, and so do the
+# repository's own packages: each manifest names its license. It also holds
+# the Metaplex license in LICENSES/ to the text that the crates under it have.
 #
 #   scripts/licenses.sh
 #
@@ -31,6 +33,20 @@ for manifest in Cargo.toml clients/rust/Cargo.toml scripts/fixtures/Cargo.toml; 
   cargo deny --locked --manifest-path "$manifest" check licenses
 done
 
+# The license of the Metaplex crates asks for a copy of it with whatever is
+# distributed of the program (deny.toml): the repository's copy, which a
+# release publishes beside raffles.so, is each crate's LICENSE byte for byte.
+copy=LICENSES/LicenseRef-Metaplex-NFT-1.0.txt
+echo "$copy"
+packages=$(cargo metadata --locked --format-version 1) || die "could not read Cargo.toml"
+for crate in mpl-core mpl-token-metadata; do
+  crate_manifest=$(
+    jq -er --arg crate "$crate" '.packages[] | select(.name == $crate) | .manifest_path' <<<"$packages"
+  ) || die "the program isn't built with $crate: does it still need $copy?"
+  cmp "${crate_manifest%/*}/LICENSE" "$copy" ||
+    die "$copy isn't $crate's LICENSE: read the new text, then copy it"
+done
+
 # deny.toml's `allow` list: each quoted name from `allow = [` to its `]`, with
 # the comments left out.
 allowed=$(
@@ -42,6 +58,9 @@ allowed=$(
 # domain: Codama's JSON writer brings it when the client is generated, and
 # the published client neither includes nor imports it.
 npm_exceptions='{"jsonify": "Public Domain"}'
+
+# The client itself, whose own entry in the lockfile is only a copy.
+[[ $(jq -r '.license' clients/ts/package.json) == MIT ]] || die "clients/ts/package.json isn't under MIT"
 
 # Each package that the lockfile installs, the client itself left out, whose
 # license is neither on the list nor its exception.
