@@ -212,10 +212,10 @@ The batch test ran 8,000 cases with four seeds on 2026-12-11, about 16,000 claim
 | `cargo audit` | RustSec's advisories against the three lockfiles: the program's, `clients/rust`'s and `scripts/fixtures`'. A vulnerability or unsound code fails the job. An unmaintained or a yanked crate is a warning. | The `audit` job, with the advisory database of the day | `.cargo/audit.toml` |
 | Dependabot | Newer releases of what the manifests and the workflows name, and a fix for an advisory in any of the four lockfiles as soon as there is one. Each comes as a pull request, which has to pass everything here. | GitHub's Dependabot: every week, and at once for an advisory | `.github/dependabot.yml`, which the `dependabot` tests hold to the lockfiles and the exact pins |
 | The fuzz tests | Section 9 | The `check` job's `cargo test --workspace` | `fuzz_config` in `src/state/testing.rs` and `tests/integration/harness.rs` |
-| CodeQL | GitHub's analysis of the Rust code | Every pull request, by the organisation's default setup | GitHub's settings, not the repository |
+| CodeQL | GitHub's analysis of the Rust code, the TypeScript client and the workflows | Every pull request, every push to `main`, and weekly | `.github/workflows/codeql.yml` |
 | `solana-verify` | That the binary of a commit is that commit's | The `verifiable` job | `ci.yml` |
 
-**Where it runs.** CI's jobs run on the organization's own runners, each on a new instance that ends with it, and a fork's pull request and a release's tag on GitHub's (README, "Runners"). No workflow names a secret, and no job but the one that publishes a release has a token that can write. The `security` tests hold the workflows to this.
+**Where it runs.** CI's jobs run on the organization's own runners, each on a new instance that ends with it, and a fork's pull request and a release's tag on GitHub's (README, "Runners"). No workflow names a secret. Two jobs have a token that can write: the one that publishes a release, and CodeQL's, which can write its results and nothing else. The `security` tests hold the workflows to this.
 
 What `cargo audit` ignores, each read on 2026-12-11. None reaches what the program ships, and none has a fix that its dependencies' versions can take:
 
@@ -297,7 +297,8 @@ cargo test -p raffles --test integration security   # after anchor build
   - Section 11 lists each advisory that `.cargo/audit.toml` ignores, and no other.
   - SECURITY.md says how to report a vulnerability in private, and calls the program unaudited and devnet-only for as long as `deployments.json` records no mainnet deployment.
   - The lints and the CI jobs that ARI-4, OTH-4, OTH-5 and OTH-10 rest on are on: the workspace's lints, the release build's overflow checks, Clippy with `-D warnings`, and the `audit` job on all three lockfiles.
-  - Each job of `ci.yml` runs on GitHub's runner, or on the organization's behind the check that sends a fork's pull request and a release's tag to GitHub's, with a timeout. No workflow names a secret, and the job that publishes a release is on GitHub's runner.
+  - Each job of `ci.yml` and `codeql.yml` runs on GitHub's runner, or on the organization's behind the check that sends a fork's pull request and a release's tag to GitHub's, with a timeout. No workflow names a secret.
+  - The job that publishes a release is on GitHub's runner, and only a tag's push starts it. Nothing else in `release.yml`, a dry run included, has a token that can write.
 - **The fuzz tests** run with the rest. A longer run, or other cases:
 
 ```sh

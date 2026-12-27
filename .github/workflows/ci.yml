@@ -7,8 +7,11 @@ on:
   # The release workflow runs all of this on a tag before it publishes.
   workflow_call:
 
+# The event is part of it for a release's dry run, which calls this workflow
+# on a branch: on `main` it would cancel the run of the last push, or be
+# cancelled by the next.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

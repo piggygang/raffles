@@ -196,6 +196,14 @@ Which release each cluster runs, and every deployment before it.
 
 A release that is only deployed later, or never, is still a release: the tag and the deployment are separate steps.
 
+**To try a release before its tag,** start the release workflow by hand on the branch:
+
+```sh
+gh workflow run release.yml --ref <branch>
+```
+
+It is a dry run: the whole gate, then the files and the notes that the tag would publish, as the run's `release` artifact. The job that publishes is skipped, and it is the only one whose token can write. The dry run takes the tag from the version in `idls/raffles.json`. Its `SHA256SUMS` are the release's as long as the tag is on the same commit.
+
 ## 5. What keeps it true
 
 - **The committed IDL is the one the program builds.** `cargo test` compares `idls/raffles.json` with `target/idl/raffles.json`, which the build wrote. CI uploads the built IDL as the `idl` artifact before it runs the tests, so a failed run hands over the file to commit.

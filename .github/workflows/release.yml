@@ -5,19 +5,26 @@ name: Release
 # as a GitHub release, and the client on npm once that is switched on. The
 # Rust client needs no publishing: the tag is how it is taken.
 #
+# Started by hand, it is a dry run: the same gate and the same files, from the
+# branch it is started on, and nothing is published (docs/releases.md,
+# section 4).
+#
 # Nothing here deploys. scripts/deploy-devnet.sh deploys a release, and
 # records it in deployments.json.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 # One run per tag at a time. The publishing step starts over from a draft it
 # finds, which is only right when no other run is still making that draft.
+# A dry run can be started on a tag too, so the event is part of the group:
+# GitHub keeps one waiting run per group, and drops it for a newer one.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -29,22 +36,26 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  release:
+  # Everything a release has, made with a token that only reads. A dry run
+  # ends here.
+  assemble:
     needs: ci
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.repository_owner != 'piggygang' || github.ref_type == 'tag' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || format('runs-on={0}/runner=2cpu-linux-x64/volume=60gb', github.run_id) }}
     timeout-minutes: 15
-    permissions:
-      # Creates the release.
-      contents: write
-      # npm's trusted publishing: no token is stored anywhere.
-      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
+      # A dry run has no tag, so it takes the one this version would get.
       - name: The tag is the version
-        run: scripts/version.sh check --tag "$GITHUB_REF_NAME"
+        run: |
+          TAG=$GITHUB_REF_NAME
+          if [[ $GITHUB_REF_TYPE != tag ]]; then
+            TAG=v$(jq -er '.metadata.version' idls/raffles.json)
+          fi
+          scripts/version.sh check --tag "$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
 
       # What the gate built from this commit: `idl`, `raffles-verifiable` and
       # `ts-client`, each in a directory of its name.
@@ -69,7 +80,7 @@ jobs:
 
       - name: Write the release notes
         run: |
-          export VERSION=${GITHUB_REF_NAME#v} TAG=$GITHUB_REF_NAME COMMIT=$GITHUB_SHA
+          export VERSION=${TAG#v} TAG COMMIT=$GITHUB_SHA
           export REPOSITORY=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
           PROGRAM_ID=$(jq -er '.address' release/raffles.json)
           IDL_SHA256=$(sha256sum release/raffles.json | cut -d' ' -f1)
@@ -80,6 +91,38 @@ jobs:
           envsubst '$VERSION $TAG $COMMIT $REPOSITORY $PROGRAM_ID $IDL_SHA256 $EXECUTABLE_HASH' \
             < .github/release-notes.md > notes.md
           cat notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release/
+            notes.md
+          if-no-files-found: error
+
+  # The one job whose token can write. Only a tag's push starts it, and it
+  # stays on GitHub's own runner: npm's trusted publishing accepts no other.
+  release:
+    needs: assemble
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      # Creates the release.
+      contents: write
+      # npm's trusted publishing: no token is stored anywhere.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # `release/` and `notes.md`, as `assemble` made them.
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: The files are the ones assembled
+        run: (cd release && sha256sum --check --strict SHA256SUMS)
 
       - name: Publish the GitHub release
         env:

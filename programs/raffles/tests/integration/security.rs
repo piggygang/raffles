@@ -16,6 +16,7 @@ const WORKSPACE: &str = include_str!("../../../../Cargo.toml");
 const MANIFEST: &str = include_str!("../../Cargo.toml");
 const CI: &str = include_str!("../../../../.github/workflows/ci.yml");
 const RELEASE: &str = include_str!("../../../../.github/workflows/release.yml");
+const CODEQL: &str = include_str!("../../../../.github/workflows/codeql.yml");
 const AUDIT: &str = include_str!("../../../../.cargo/audit.toml");
 
 /// The modules of the integration tests.
@@ -506,22 +507,37 @@ fn values<'a>(job: &[&'a str], key: &str) -> Vec<&'a str> {
         .collect()
 }
 
+/// Holds a job to GitHub's runner, or to the line that asks first whose code
+/// it has before it takes one of the organization's, and to a timeout: a job
+/// without one could hold its runner for hours.
+fn assert_asks_whose_code_it_has(name: &str, job: &[&str]) {
+    let runner = values(job, "runs-on");
+    assert!(
+        runner == [GITHUBS_RUNNER] || runner == [OUR_RUNNER],
+        "{name} runs on {runner:?}"
+    );
+    assert_eq!(values(job, "timeout-minutes").len(), 1, "{name}");
+}
+
+/// The scopes that a job's token has beyond its workflow's, with what it may
+/// do with each: the lines of its `permissions`, six spaces in.
+fn permissions<'a>(job: &[&'a str]) -> Vec<&'a str> {
+    job.iter()
+        .skip_while(|line| **line != "    permissions:")
+        .skip(1)
+        .map_while(|line| line.strip_prefix("      "))
+        .collect()
+}
+
 /// Section 11's "Where it runs": a job of CI is on GitHub's runner, or asks
 /// first whose code it has before it takes one of the organization's. No
 /// workflow names a secret, or runs on an event that would give a fork's pull
-/// request one. CI's token only reads, and the job whose token writes, the
-/// one that publishes a release, is on GitHub's runner. A job without a
-/// timeout could hold its runner for hours.
+/// request one. CI's token only reads.
 #[test]
 fn ci_keeps_a_forks_code_off_our_runners_and_has_no_key() {
     let ci = jobs(CI);
     for (name, job) in &ci {
-        let runner = values(job, "runs-on");
-        assert!(
-            runner == [GITHUBS_RUNNER] || runner == [OUR_RUNNER],
-            "{name} runs on {runner:?}"
-        );
-        assert_eq!(values(job, "timeout-minutes").len(), 1, "{name}");
+        assert_asks_whose_code_it_has(name, job);
     }
     // The two that branch protection requires, by these names.
     for required in ["check", "verifiable"] {
@@ -530,18 +546,86 @@ fn ci_keeps_a_forks_code_off_our_runners_and_has_no_key() {
 
     assert!(CI.contains("\npermissions:\n  contents: read\n\n"));
     assert_eq!(CI.matches("permissions:").count(), 1);
-    for workflow in [CI, RELEASE] {
+    for workflow in [CI, RELEASE, CODEQL] {
         for word in ["secrets", "pull_request_target", "workflow_run"] {
             assert!(!workflow.contains(word), "a workflow has `{word}`");
         }
     }
+}
 
+/// A release's dry run, which a person starts on a branch, can't publish: the
+/// gate and the job that makes the files have a token that only reads, and
+/// the one job whose token writes starts on a tag's push alone, after them,
+/// on GitHub's runner. Nor can it take the place of a run that a push started:
+/// the event is part of both workflows' concurrency groups.
+#[test]
+fn a_dry_run_of_a_release_publishes_nothing() {
     let release = jobs(RELEASE);
     let names: Vec<&str> = release.iter().map(|(name, _)| *name).collect();
-    assert_eq!(names, ["ci", "release"]);
+    assert_eq!(names, ["ci", "assemble", "release"]);
+    let [(_, ci), (_, assemble), (_, publish)] = &release[..] else {
+        unreachable!()
+    };
+
+    assert_eq!(values(ci, "uses"), ["./.github/workflows/ci.yml"]);
+    assert_eq!(values(assemble, "needs"), ["ci"]);
+    assert_asks_whose_code_it_has("assemble", assemble);
+    assert_eq!(values(publish, "needs"), ["assemble"]);
+    assert_eq!(values(publish, "if"), ["github.event_name == 'push'"]);
+    assert_eq!(values(publish, "runs-on"), [GITHUBS_RUNNER]);
+
+    assert!(RELEASE.contains("\npermissions:\n  contents: read\n\n"));
+    assert_eq!(RELEASE.matches("permissions:").count(), 2);
+    let scopes: Vec<&str> = permissions(publish)
+        .into_iter()
+        .filter(|line| !line.starts_with('#'))
+        .collect();
+    assert_eq!(scopes, ["contents: write", "id-token: write"]);
+    // The only pushes that start it are those of a version's tag.
+    assert!(RELEASE
+        .contains("  push:\n    tags: [\"v[0-9]+.[0-9]+.[0-9]+\"]\n  workflow_dispatch:\n\n"));
+    for command in ["gh release create", "npm publish"] {
+        let at = RELEASE.find(command).unwrap();
+        assert!(at > RELEASE.find("\n  release:\n").unwrap(), "{command}");
+    }
+    for (workflow, group) in [(CI, "ci"), (RELEASE, "release")] {
+        let line = format!(
+            "\nconcurrency:\n  group: {group}-${{{{ github.event_name }}}}-${{{{ github.ref }}}}\n"
+        );
+        assert!(workflow.contains(&line), "{group}.yml");
+    }
+}
+
+/// CodeQL looks at what its default setup did, under the same check names, on
+/// the runners of CI: a token that writes nothing but the results, and at
+/// most two of its three jobs at once.
+#[test]
+fn codeql_scans_every_language_where_ci_runs() {
+    let codeql = jobs(CODEQL);
+    let [(name, analyze)] = &codeql[..] else {
+        panic!("codeql.yml has other jobs than `analyze`");
+    };
+    assert_asks_whose_code_it_has(name, analyze);
     assert_eq!(
-        values(&release[0].1, "uses"),
-        ["./.github/workflows/ci.yml"]
+        values(analyze, "name"),
+        ["Analyze (${{ matrix.language }})"]
     );
-    assert_eq!(values(&release[1].1, "runs-on"), [GITHUBS_RUNNER]);
+    for line in [
+        "        language: [rust, javascript-typescript, actions]",
+        "      max-parallel: 2",
+        "          category: /language:${{ matrix.language }}",
+    ] {
+        assert!(analyze.contains(&line), "codeql.yml has no `{line}`");
+    }
+
+    assert!(CODEQL.contains("\npermissions:\n  contents: read\n\n"));
+    assert_eq!(CODEQL.matches("permissions:").count(), 2);
+    let scopes: Vec<&str> = permissions(analyze)
+        .into_iter()
+        .filter(|line| !line.starts_with('#'))
+        .collect();
+    assert_eq!(scopes, ["contents: read", "security-events: write"]);
+    for event in ["  push:\n", "  pull_request:\n", "  schedule:\n"] {
+        assert!(CODEQL.contains(event), "codeql.yml doesn't run on {event}");
+    }
 }

@@ -1,0 +1,52 @@
+name: CodeQL
+
+# GitHub's code scanning, which its default setup ran until this file took
+# over: the same languages, queries, events and check names, on the runners of
+# ci.yml. Default setup can't use those, so it is off in the repository's
+# settings, and has to stay off: while it is on, GitHub refuses the results of
+# this workflow (README, "Code scanning").
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, for the queries that are new since the last push.
+    - cron: "23 18 * * 4"
+
+# A prefix of its own, so that a scan never cancels a run of CI.
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ (github.repository_owner != 'piggygang' || github.ref_type == 'tag' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-24.04' || format('runs-on={0}/runner=2cpu-linux-x64/volume=60gb', github.run_id) }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # Uploads the results.
+      security-events: write
+    strategy:
+      fail-fast: false
+      # `rust` takes longer than the other two together, so a third runner
+      # would only be one more against the account's quota.
+      max-parallel: 2
+      matrix:
+        language: [rust, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          dependency-caching: true
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

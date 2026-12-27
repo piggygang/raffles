@@ -933,11 +933,13 @@ The `idl-drift` job proves that the drift check fails on a deliberate mismatch, 
 
 ### Runners
 
-Every job of `ci.yml` runs on a [RunsOn](https://runs-on.com) runner: an EC2 instance of its own, with 2 vCPUs, a 60 GB disk and Ubuntu 24.04, that starts for the job and ends with it, in the organization's own AWS account. GitHub's `ubuntu-24.04` runs the rest:
+Every job of `ci.yml` and `codeql.yml` runs on a [RunsOn](https://runs-on.com) runner: an EC2 instance of its own, with 2 vCPUs, a 60 GB disk and Ubuntu 24.04, that starts for the job and ends with it, in the organization's own AWS account. GitHub's `ubuntu-24.04` runs the rest:
 
 - **A pull request from a fork,** whose code nobody has read yet. A fork can also rewrite `runs-on` in its own pull request, so GitHub holds an outside contributor's run until a maintainer approves it. Before approving one, read what the pull request changes under `.github/`.
 - **A copy of the repository under another owner,** which has no such runners.
-- **A release:** the gate that `release.yml` runs on the tag, and the job that publishes, the one job whose token can write. A tag keeps the `ci.yml` it was made with, so no later change could move its gate off a runner that isn't there. npm's trusted publishing works only from GitHub's own runners, too.
+- **A release:** the gate that `release.yml` runs on the tag, and the job that publishes, the one job whose token can write to the repository. A release's dry run is on a branch, so it runs on RunsOn ([docs/releases.md](docs/releases.md), section 4). A tag keeps the `ci.yml` it was made with, so no later change could move its gate off a runner that isn't there. npm's trusted publishing works only from GitHub's own runners, too.
+
+**Dependabot's update jobs** stay on GitHub's runners as well. GitHub starts them, not a workflow file, and doesn't run them on an organization's own runners for a public repository.
 
 No job holds a key: no workflow names a secret, and CI's token only reads. The program keypair that a build makes is a throwaway, and no artifact has it.
 
@@ -945,7 +947,21 @@ No job holds a key: no workflow names a secret, and CI's token only reads. The p
 
 **When AWS takes an instance back,** which it may, since they are Spot instances, the job fails with a message that says so. RunsOn runs it again once the rest of the run has finished.
 
-**To go back to GitHub's runners,** when RunsOn has none to give, set each `runs-on` in `ci.yml` to `ubuntu-24.04` in one pull request, and change no job's name: branch protection requires `check` and `verifiable`. The pull request's own checks already run on GitHub's runners then.
+**To go back to GitHub's runners,** when RunsOn has none to give, set each `runs-on` in `ci.yml` and `codeql.yml`, and `assemble`'s in `release.yml`, to `ubuntu-24.04` in one pull request, and change no job's name: branch protection requires `check` and `verifiable`. The pull request's own checks already run on GitHub's runners then.
+
+### Code scanning
+
+`codeql.yml` runs CodeQL on every pull request, on every push to `main` and once a week, for the Rust code, the TypeScript client and the workflows. GitHub's default setup ran the same scan before, but it can't use RunsOn's runners. The check names are the same, `Analyze (rust)` and so on, and so are the queries.
+
+**Default setup has to stay off** (Settings, Advanced Security, CodeQL analysis). While it is on, GitHub refuses what the workflow uploads, and its jobs fail with a message that says so.
+
+To go back to default setup:
+
+1. Switch it on. That disables the workflow and starts a scan.
+2. Wait until the scan has passed for Rust, JavaScript/TypeScript and the workflows, and check that default setup still lists all three: it can drop a language whose scan fails. If one is missing or fails, switch default setup off and enable the workflow again.
+3. In one pull request, delete `codeql.yml` and, in `programs/raffles/tests/integration/security.rs`, what reads it: the `CODEQL` constant, its place in the list of workflows and the test `codeql_scans_every_language_where_ci_runs`. The tests don't compile without the file.
+
+From then on, a fork's pull request is scanned only after its merge, because default setup skips it.
 
 ## Releases
 
