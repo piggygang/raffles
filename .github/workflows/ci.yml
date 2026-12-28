@@ -46,10 +46,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # No job of any workflow gets a runner it shouldn't have (README,
-      # "Runners"). First, because it takes a second. Here, because branch
-      # protection requires this job.
-      - uses: piggygang/.github/actions/runner-policy@47a92829da02bd63adacde8ad0e19490a359050e
+      # Fails when a job of any workflow could get a runner it shouldn't have
+      # (README, "Runners"). First, because it takes a second. Here, because
+      # branch protection requires this job, so a failure stops the merge.
+      - uses: piggygang/.github/actions/runner-policy@5c8e215e89b3b5d0ab6b6effa29ff88f5b3294f7
 
       - name: Toolchain pins agree
         run: |

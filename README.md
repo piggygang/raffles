@@ -955,7 +955,7 @@ reason = "RunsOn starts no runner"
 until = 2027-01-10
 ```
 
-The pull request's own checks already run on GitHub's runners then. Reverting it ends the rollback. Tag no release in between: the tag would keep the `[rollback]`, and its gate would fail once the last day has passed.
+The pull request's own checks already run on GitHub's runners then. Reverting it ends the rollback. A release can be tagged in between: its jobs are on GitHub's runners anyway, and the last day doesn't count for a tag.
 
 ### Code scanning
 
