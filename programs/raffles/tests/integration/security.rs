@@ -543,6 +543,16 @@ fn ci_keeps_a_forks_code_off_our_runners_and_has_no_key() {
     for required in ["check", "verifiable"] {
         assert!(ci.iter().any(|(name, _)| *name == required), "{required}");
     }
+    // The organization's runner policy, which reads every workflow, is a step
+    // of the first, at a commit nobody can move.
+    let policy = "      - uses: piggygang/.github/actions/runner-policy@";
+    let pins: Vec<&str> = ci[0]
+        .1
+        .iter()
+        .filter_map(|line| line.strip_prefix(policy))
+        .collect();
+    assert_eq!((ci[0].0, pins.len()), ("check", 1));
+    assert!(pins[0].len() == 40 && pins[0].bytes().all(|byte| byte.is_ascii_hexdigit()));
 
     assert!(CI.contains("\npermissions:\n  contents: read\n\n"));
     assert_eq!(CI.matches("permissions:").count(), 1);

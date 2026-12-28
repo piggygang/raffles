@@ -1,0 +1,10 @@
+# What this repository's jobs may do that the organization's runner policy
+# doesn't allow otherwise: https://github.com/piggygang/.github/tree/main/actions/runner-policy
+# A step of `check` in ci.yml applies it. An exception that lets nothing through
+# fails there too, so it goes in the pull request that moves its job.
+
+[[hosted]]
+workflow = "release.yml"
+jobs = ["ci/*", "assemble", "release"]
+events = ["push", "workflow_dispatch"] # a dry run can be started on a tag too
+reason = "a tag keeps the workflow it was made with, so nothing could move its jobs off a runner that isn't there, and npm's trusted publishing works only from GitHub's runners"

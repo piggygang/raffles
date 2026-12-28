@@ -46,6 +46,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # No job of any workflow gets a runner it shouldn't have (README,
+      # "Runners"). First, because it takes a second. Here, because branch
+      # protection requires this job.
+      - uses: piggygang/.github/actions/runner-policy@47a92829da02bd63adacde8ad0e19490a359050e
+
       - name: Toolchain pins agree
         run: |
           grep -qxF "anchor_version = \"$ANCHOR_VERSION\"" Anchor.toml

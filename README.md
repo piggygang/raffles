@@ -943,11 +943,19 @@ Every job of `ci.yml` and `codeql.yml` runs on a [RunsOn](https://runs-on.com) r
 
 No job holds a key: no workflow names a secret, and CI's token only reads. The program keypair that a build makes is a throwaway, and no artifact has it.
 
-**A new job** takes the same `runs-on` line and a `timeout-minutes`. The `security` tests fail a job that has another runner or no timeout.
+**A new job** takes the same `runs-on` line and a `timeout-minutes`. The `security` tests fail a job of `ci.yml` that has another runner or no timeout. The organization's [runner policy](https://github.com/piggygang/.github/tree/main/actions/runner-policy), a step of `check`, does the same for every workflow in the repository, a new one included: it fails a job of ours that could get GitHub's runner, a fork's that could get ours, and one whose runner it can't work out. `.github/runner-policy.toml` has the one exception, the release.
 
 **When AWS takes an instance back,** which it may, since they are Spot instances, the job fails with a message that says so. RunsOn runs it again once the rest of the run has finished.
 
-**To go back to GitHub's runners,** when RunsOn has none to give, set each `runs-on` in `ci.yml` and `codeql.yml`, and `assemble`'s in `release.yml`, to `ubuntu-24.04` in one pull request, and change no job's name: branch protection requires `check` and `verifiable`. The pull request's own checks already run on GitHub's runners then.
+**To go back to GitHub's runners,** when RunsOn has none to give, set each `runs-on` in `ci.yml` and `codeql.yml`, and `assemble`'s in `release.yml`, to `ubuntu-24.04` in one pull request, and change no job's name: branch protection requires `check` and `verifiable`. The same pull request adds this to `.github/runner-policy.toml`, with a last day at most 14 days away, or the policy fails it:
+
+```toml
+[rollback]
+reason = "RunsOn starts no runner"
+until = 2027-01-10
+```
+
+The pull request's own checks already run on GitHub's runners then. Reverting it ends the rollback. Tag no release in between: the tag would keep the `[rollback]`, and its gate would fail once the last day has passed.
 
 ### Code scanning
 

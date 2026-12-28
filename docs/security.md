@@ -215,7 +215,7 @@ The batch test ran 8,000 cases with four seeds on 2026-12-11, about 16,000 claim
 | CodeQL | GitHub's analysis of the Rust code, the TypeScript client and the workflows | Every pull request, every push to `main`, and weekly | `.github/workflows/codeql.yml` |
 | `solana-verify` | That the binary of a commit is that commit's | The `verifiable` job | `ci.yml` |
 
-**Where it runs.** CI's jobs run on the organization's own runners, each on a new instance that ends with it, and a fork's pull request and a release's tag on GitHub's (README, "Runners"). No workflow names a secret. Two jobs have a token that can write: the one that publishes a release, and CodeQL's, which can write its results and nothing else. The `security` tests hold the workflows to this.
+**Where it runs.** CI's jobs run on the organization's own runners, each on a new instance that ends with it, and a fork's pull request and a release's tag on GitHub's (README, "Runners"). No workflow names a secret. Two jobs have a token that can write: the one that publishes a release, and CodeQL's, which can write its results and nothing else. The `security` tests hold the workflows to this, and the organization's runner policy, a step of `check`, holds any new workflow to the same runners.
 
 What `cargo audit` ignores, each read on 2026-12-11. None reaches what the program ships, and none has a fix that its dependencies' versions can take:
 
@@ -297,7 +297,7 @@ cargo test -p raffles --test integration security   # after anchor build
   - Section 11 lists each advisory that `.cargo/audit.toml` ignores, and no other.
   - SECURITY.md says how to report a vulnerability in private, and calls the program unaudited and devnet-only for as long as `deployments.json` records no mainnet deployment.
   - The lints and the CI jobs that ARI-4, OTH-4, OTH-5 and OTH-10 rest on are on: the workspace's lints, the release build's overflow checks, Clippy with `-D warnings`, and the `audit` job on all three lockfiles.
-  - Each job of `ci.yml` and `codeql.yml` runs on GitHub's runner, or on the organization's behind the check that sends a fork's pull request and a release's tag to GitHub's, with a timeout. No workflow names a secret.
+  - Each job of `ci.yml` and `codeql.yml` runs on GitHub's runner, or on the organization's behind the check that sends a fork's pull request and a release's tag to GitHub's, with a timeout. `check` applies the organization's runner policy. No workflow names a secret.
   - The job that publishes a release is on GitHub's runner, and only a tag's push starts it. Nothing else in `release.yml`, a dry run included, has a token that can write.
 - **The fuzz tests** run with the rest. A longer run, or other cases:
 
