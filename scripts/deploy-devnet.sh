@@ -47,6 +47,11 @@ keys="$HOME/.config/solana/piggygang"
 authority=${RAFFLES_DEVNET_AUTHORITY:-$keys/raffles-devnet-authority.json}
 program_keypair=${RAFFLES_PROGRAM_KEYPAIR:-$keys/raffles-program-devnet.json}
 rpc_url=${RAFFLES_DEVNET_RPC_URL:-https://api.devnet.solana.com}
+# What the output calls the RPC: the URL's user, path and query can carry an API
+# key.
+rpc_host=${rpc_url#*://}
+rpc_host=${rpc_host%%[/?#]*}
+rpc_host=${rpc_host##*@}
 binary=target/deploy/raffles.so
 devnet_genesis_hash=EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG
 
@@ -56,9 +61,18 @@ die() {
 }
 
 # For tool output headed to the terminal: drops control characters and every
-# URL, since an RPC URL can carry an API key.
+# URL, since an RPC URL can carry an API key. It reads bytes, so that no
+# character of another encoding can fail it.
 redact() {
-  tr -d '\000-\010\013-\037\177' | sed -E 's#[[:alpha:]]+://[^[:space:])"]+#<url>#g'
+  LC_ALL=C tr -d '\000-\010\013-\037\177' |
+    LC_ALL=C sed -E 's#[[:alpha:]]+://[^[:space:])"]+#<url>#g'
+}
+
+# Runs a command that is given the RPC URL, with its errors through `redact`: the
+# Solana CLI names the whole URL when a request fails. Its output and its exit
+# status stay its own.
+redacted() {
+  { "$@" 2>&1 >&3 3>&- | redact >&2; } 3>&1
 }
 
 for tool in solana solana-keygen solana-verify docker git jq; do
@@ -76,8 +90,8 @@ program_id=$(sed -n 's/^declare_id!("\(.*\)");$/\1/p' programs/raffles/src/lib.r
 sed -n '/^\[programs\.devnet\]$/,/^\[/p' Anchor.toml | grep -qxF "raffles = \"$program_id\"" ||
   die "[programs.devnet] in Anchor.toml does not match declare_id! ($program_id)"
 
-[[ $(solana genesis-hash --url "$rpc_url") == "$devnet_genesis_hash" ]] ||
-  die "$rpc_url is not a devnet RPC"
+[[ $(redacted solana genesis-hash --url "$rpc_url") == "$devnet_genesis_hash" ]] ||
+  die "$rpc_host is not a devnet RPC"
 
 [[ -f $authority ]] || die "no upgrade authority keypair at $authority (README, \"Keys\")"
 authority_pubkey=$(solana-keygen pubkey "$authority")
@@ -117,7 +131,7 @@ elif [[ $show == *"Unable to find the account"* ]]; then
   mode="first deploy"
   program_arg=$program_keypair
 else
-  die "could not read $program_id from $rpc_url: $show"
+  die "could not read $program_id from $rpc_host: $(redact <<<"$show")"
 fi
 
 echo "Building $commit in Docker with solana-verify $(solana-verify --version | awk '{print $2}')..."
@@ -133,8 +147,8 @@ cat <<EOF
   records    $release
   hash       $hash
   size       $(wc -c <"$binary" | tr -d ' ') bytes
-  authority  $authority_pubkey, $(solana balance "$authority_pubkey" --url "$rpc_url")
-  rpc        $rpc_url
+  authority  $authority_pubkey, $(redacted solana balance "$authority_pubkey" --url "$rpc_url")
+  rpc        $rpc_host
 
 EOF
 
@@ -143,7 +157,9 @@ if $dry_run; then
   exit 0
 fi
 
-solana program deploy "$binary" \
+# The CLI draws its progress bar only on a terminal, and `redacted` is a pipe.
+echo "Deploying $commit, which takes a few minutes and shows no progress..."
+redacted solana program deploy "$binary" \
   --program-id "$program_arg" \
   --upgrade-authority "$authority" \
   --keypair "$authority" \
@@ -174,7 +190,7 @@ echo "Deployed $commit to devnet: $program_id ($hash)"
 
 # The slot this deployment landed in: the first one's is where the program's
 # history starts, and each later one's is where its interface changed.
-slot=$(solana program show "$program_id" --url "$rpc_url" --keypair "$authority" --output json |
+slot=$(redacted solana program show "$program_id" --url "$rpc_url" --keypair "$authority" --output json |
   jq -r '.lastDeploySlot') || slot=
 [[ $slot =~ ^[1-9][0-9]*$ ]] ||
   die "deployed, but could not read the deploy slot. Record it by hand: scripts/deployments.sh record ${record[*]} --slot <slot> --executable-hash $hash"
