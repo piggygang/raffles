@@ -11,6 +11,6 @@ To build against it, pin this release ([docs/releases.md](${REPOSITORY}/blob/${T
 
 - **Rust:** `raffles-client = { git = "${REPOSITORY}", tag = "${TAG}" }`
 - **TypeScript:** `"@piggygang/raffles-client": "${REPOSITORY}/releases/download/${TAG}/raffles-client.tgz"`
-- **A vendored IDL:** `raffles.json` below, checked with `uses: piggygang/raffles-program/.github/actions/idl-drift@${TAG}`
+- **A vendored IDL:** `raffles.json` below, checked with `uses: piggygang/raffles/.github/actions/idl-drift@${TAG}`
 
 [deployments.json](${REPOSITORY}/blob/main/deployments.json) says which cluster runs this release.

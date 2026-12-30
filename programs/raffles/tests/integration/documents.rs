@@ -21,9 +21,9 @@ use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 const REPOSITORY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
 /// The organisation's repositories that a file may link to: this one, and
-/// `.github`, whose profile and templates are public. The rename to
-/// `piggygang/raffles` adds the new name here.
-const PUBLIC_REPOSITORIES: [&str; 2] = ["raffles-program", ".github"];
+/// `.github`, whose profile and templates are public. This one's name before
+/// its rename isn't here: a link by it only works through GitHub's redirect.
+const PUBLIC_REPOSITORIES: [&str; 2] = ["raffles", ".github"];
 
 /// The prefixes of the tracker's teams whose issues the documents could name:
 /// the program's own, and the one the spec and its designs began under.
@@ -161,7 +161,8 @@ fn an_issue_is_found_by_its_id_or_its_link() {
 
 /// The organisation's repositories that `text` links to, by name, in lowercase:
 /// GitHub reads an owner and a repository in any case. A link is a page of
-/// one, a raw file, or its address for git over SSH or for the API.
+/// one, a raw file, its address for git over SSH or for the API, or a
+/// workflow's `uses:` of its action.
 fn repositories_linked(text: &str) -> Vec<String> {
     let text = text.to_ascii_lowercase();
     [
@@ -169,6 +170,7 @@ fn repositories_linked(text: &str) -> Vec<String> {
         "githubusercontent.com/piggygang/",
         "github.com:piggygang/",
         "api.github.com/repos/piggygang/",
+        "uses: piggygang/",
     ]
     .iter()
     .flat_map(|host| {
@@ -232,21 +234,23 @@ fn a_repository_is_found_by_its_name() {
         repositories_linked(concat!(
             "[spec](https://github.com/",
             "piggygang/applications/blob/main/docs/x.md), \
-             git clone https://github.com/piggygang/raffles-program.git, \
-             https://raw.githubusercontent.com/piggygang/raffles-program/v1/idls, \
+             git clone https://github.com/piggygang/raffles.git, \
+             https://raw.githubusercontent.com/piggygang/raffles/v1/idls, \
              https://github.com/piggygang/.github, https://github.com/piggygang and \
              https://github.com/piggygang/, https://GitHub.com/",
             "PiggyGang/Applications, git@github.com:",
-            "piggygang/applications.git. See https://github.com/piggygang/raffles-program."
+            "piggygang/applications.git. See https://github.com/piggygang/raffles. \
+             - uses: piggygang/raffles/.github/actions/idl-drift@v1"
         )),
         [
             "applications",
-            "raffles-program",
+            "raffles",
             ".github",
             "applications",
-            "raffles-program",
-            "raffles-program",
-            "applications"
+            "raffles",
+            "raffles",
+            "applications",
+            "raffles"
         ]
     );
 }
@@ -468,7 +472,7 @@ fn a_link_is_read_as_markdown_has_it() {
     }
     assert!(is_relative("../../docs/holder-proof.md#4--the-rule"));
     assert!(!is_relative("${REPOSITORY}/blob/${TAG}/docs/releases.md"));
-    assert!(!is_relative("https://github.com/piggygang/raffles-program"));
+    assert!(!is_relative("https://github.com/piggygang/raffles"));
     assert!(!is_relative("//github.com/piggygang"));
 }
 
@@ -740,7 +744,7 @@ fn a_citation_is_read_with_its_document() {
     assert_eq!(
         cited(
             "[spec](https://example.org/spec.md) §1, [spec](../spec.md) §2, [a](docs/spec.md) §3, \
-             [a](https://github.com/piggygang/raffles-program/blob/v1.0.0/docs/spec.md#a) §4"
+             [a](https://github.com/piggygang/raffles/blob/v1.0.0/docs/spec.md#a) §4"
         ),
         ["spec.md §4"]
     );

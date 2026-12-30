@@ -393,7 +393,7 @@ fn the_document_lists_every_advisory_that_cargo_audit_ignores() {
 #[test]
 fn the_security_policy_says_how_to_report_and_what_the_program_is() {
     for said in [
-        "https://github.com/piggygang/raffles-program/security/advisories/new",
+        "https://github.com/piggygang/raffles/security/advisories/new",
         "mailto:info@piggygang.net",
         "never in a public issue",
     ] {

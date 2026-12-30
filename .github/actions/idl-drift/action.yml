@@ -3,7 +3,7 @@
 #
 # Pin it to the release whose IDL the repository vendored:
 #
-#   - uses: piggygang/raffles-program/.github/actions/idl-drift@v0.1.0
+#   - uses: piggygang/raffles/.github/actions/idl-drift@v0.1.0
 #     with:
 #       idl: idls/raffles.json
 #

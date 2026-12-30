@@ -53,10 +53,10 @@
 
 ```toml
 # The typed client.
-raffles-client = { git = "https://github.com/piggygang/raffles-program", tag = "v0.1.0" }
+raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0" }
 
 # Or the IDL alone, without a single dependency.
-raffles-client = { git = "https://github.com/piggygang/raffles-program", tag = "v0.1.0", default-features = false }
+raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0", default-features = false }
 ```
 
 - **Without a feature:** `raffles_client::IDL`, the release's `raffles.json` as a string, `VERSION`, and `winner_index`. A decoder that reads the IDL itself needs nothing more, and has no copy to drift.
@@ -76,7 +76,7 @@ raffles-client = { git = "https://github.com/piggygang/raffles-program", tag = "
 ### The TypeScript client
 
 ```json
-"@piggygang/raffles-client": "https://github.com/piggygang/raffles-program/releases/download/v0.1.0/raffles-client.tgz"
+"@piggygang/raffles-client": "https://github.com/piggygang/raffles/releases/download/v0.1.0/raffles-client.tgz"
 ```
 
 Once the package is on npm (section 6), the version alone does: `"@piggygang/raffles-client": "0.1.0"`.
@@ -103,7 +103,7 @@ Once the package is on npm (section 6), the version alone does: `"@piggygang/raf
 A repository that keeps its own copy of `raffles.json` checks it in CI:
 
 ```yaml
-- uses: piggygang/raffles-program/.github/actions/idl-drift@v0.1.0
+- uses: piggygang/raffles/.github/actions/idl-drift@v0.1.0
   with:
     idl: idls/raffles.json
 ```
@@ -228,7 +228,7 @@ The release workflow always attaches `raffles-client.tgz`, which installs by its
 
 1. Create the `piggygang` organization on npmjs.com: it owns the `@piggygang` scope. No package exists under it today.
 2. Publish the first version by hand, from the release's tarball: `npm publish raffles-client.tgz --access public`. A trusted publisher can only be added to a package that exists.
-3. In the package's settings, add a trusted publisher: GitHub Actions, organization `piggygang`, repository `raffles-program`, workflow `release.yml`, with `npm publish` among the allowed actions.
+3. In the package's settings, add a trusted publisher: GitHub Actions, organization `piggygang`, repository `raffles`, workflow `release.yml`, with `npm publish` among the allowed actions.
 4. Set the repository variable `NPM_PUBLISH` to `true`.
 
 From then on a tag publishes with a short-lived token from GitHub, and no npm token is stored anywhere.

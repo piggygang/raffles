@@ -21,8 +21,8 @@
 # --strict, the cluster runs another), 2 the check couldn't run.
 set -euo pipefail
 
-repository=https://github.com/piggygang/raffles-program
-raw=https://raw.githubusercontent.com/piggygang/raffles-program
+repository=https://github.com/piggygang/raffles
+raw=https://raw.githubusercontent.com/piggygang/raffles
 here=$(cd "$(dirname "$0")" && pwd)
 
 fail() {

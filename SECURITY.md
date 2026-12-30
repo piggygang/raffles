@@ -8,7 +8,7 @@ Report a vulnerability privately, never in a public issue, pull request or discu
 
 ## Reporting a vulnerability
 
-Use GitHub's [**Report a vulnerability**](https://github.com/piggygang/raffles-program/security/advisories/new) button, on this repository's Security tab. Only you and the maintainers can see the report. If you have no GitHub account, email [info@piggygang.net](mailto:info@piggygang.net) with "security" in the subject.
+Use GitHub's [**Report a vulnerability**](https://github.com/piggygang/raffles/security/advisories/new) button, on this repository's Security tab. Only you and the maintainers can see the report. If you have no GitHub account, email [info@piggygang.net](mailto:info@piggygang.net) with "security" in the subject.
 
 A report should have:
 

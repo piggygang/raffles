@@ -1,6 +1,6 @@
 # @piggygang/raffles-client
 
-The TypeScript client of the [PiggyGang Raffles program](https://github.com/piggygang/raffles-program) at one release. [Codama](https://github.com/codama-idl/codama) generates it from the program's IDL, so it can't describe an interface other than its release's.
+The TypeScript client of the [PiggyGang Raffles program](https://github.com/piggygang/raffles) at one release. [Codama](https://github.com/codama-idl/codama) generates it from the program's IDL, so it can't describe an interface other than its release's.
 
 ```ts
 import {
@@ -45,9 +45,9 @@ const pause = await getUpdateConfigInstructionAsync({
 - **A byte field of fixed length is made to fit.** `creator_add`'s `label` and a membership rule's `symbol` are padded with zero bytes when shorter, and cut without an error when longer. Check the length before building the instruction.
 - **It is built on [`@solana/kit`](https://github.com/anza-xyz/kit),** a peer dependency, version 8.5 or later.
 - **ES modules only.**
-- **One version with the program.** `VERSION` is the release, and the program's repository says which cluster runs it: [`deployments.json`](https://github.com/piggygang/raffles-program/blob/main/deployments.json).
+- **One version with the program.** `VERSION` is the release, and the program's repository says which cluster runs it: [`deployments.json`](https://github.com/piggygang/raffles/blob/main/deployments.json).
 
-How to pin a release, and what the client doesn't have yet: [docs/releases.md](https://github.com/piggygang/raffles-program/blob/main/docs/releases.md). The accounts, the events and the instructions: [docs/account-model.md](https://github.com/piggygang/raffles-program/blob/main/docs/account-model.md), [docs/events.md](https://github.com/piggygang/raffles-program/blob/main/docs/events.md) and [docs/instructions.md](https://github.com/piggygang/raffles-program/blob/main/docs/instructions.md).
+How to pin a release, and what the client doesn't have yet: [docs/releases.md](https://github.com/piggygang/raffles/blob/main/docs/releases.md). The accounts, the events and the instructions: [docs/account-model.md](https://github.com/piggygang/raffles/blob/main/docs/account-model.md), [docs/events.md](https://github.com/piggygang/raffles/blob/main/docs/events.md) and [docs/instructions.md](https://github.com/piggygang/raffles/blob/main/docs/instructions.md).
 
 ## Building it
 
