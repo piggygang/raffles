@@ -41,8 +41,8 @@ This repository is the Anchor program behind PiggyGang Raffles. It is the only s
 You need the [toolchain](#toolchain): Anchor 1.2.2, Agave 4.1.2 and Rust 1.95.0.
 
 ```sh
-git clone https://github.com/piggygang/raffles-program
-cd raffles-program
+git clone https://github.com/piggygang/raffles
+cd raffles
 anchor build --ignore-keys   # target/deploy/raffles.so and target/idl/raffles.json
 scripts/fetch-programs.sh    # once: the other projects' programs that the tests run
 cargo test                   # the LiteSVM suite: no validator, no network
@@ -180,13 +180,13 @@ Pin a release, and bump the pin to move to another:
 ```toml
 [dependencies]
 # Add `default-features = false` for the IDL alone, with no dependency.
-raffles-client = { git = "https://github.com/piggygang/raffles-program", tag = "v0.1.0" }
+raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0" }
 ```
 
 ```json
 {
   "dependencies": {
-    "@piggygang/raffles-client": "https://github.com/piggygang/raffles-program/releases/download/v0.1.0/raffles-client.tgz",
+    "@piggygang/raffles-client": "https://github.com/piggygang/raffles/releases/download/v0.1.0/raffles-client.tgz",
     "@solana/kit": "^8.5.0"
   }
 }
@@ -989,7 +989,7 @@ The Rust client is the tag itself, as a git dependency. A release never changes:
 A repository that keeps its own copy of the IDL checks it against its pinned release in CI:
 
 ```yaml
-- uses: piggygang/raffles-program/.github/actions/idl-drift@v0.1.0
+- uses: piggygang/raffles/.github/actions/idl-drift@v0.1.0
   with:
     idl: idls/raffles.json
 ```
@@ -1120,7 +1120,7 @@ The two spikes' programs are gone from the tree: `request_draw` and `fulfill_dra
 
 ## Contributing
 
-Found a bug? [Open an issue](https://github.com/piggygang/raffles-program/issues) with the commit or the release, and how to reproduce it: best as a failing test ([Writing a test](#writing-a-test)), or as a transaction's signature. A vulnerability never goes into an issue: report it in private, as [SECURITY.md](SECURITY.md) says.
+Found a bug? [Open an issue](https://github.com/piggygang/raffles/issues) with the commit or the release, and how to reproduce it: best as a failing test ([Writing a test](#writing-a-test)), or as a transaction's signature. A vulnerability never goes into an issue: report it in private, as [SECURITY.md](SECURITY.md) says.
 
 To change something, open a pull request against `main`. [Changing the program](#changing-the-program) has the rules that keep the interface stable and the docs true, and [CI](#ci) the checks that every pull request has to pass. The pull request's title becomes its commit message: a single line in Conventional Commits form, such as `feat(program): add create_raffle with prize escrow`.
 

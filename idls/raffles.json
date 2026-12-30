@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "spec": "0.1.0",
     "description": "PiggyGang Raffles: escrowed prizes, free per-NFT entries and an ORAO VRF draw",
-    "repository": "https://github.com/piggygang/raffles-program"
+    "repository": "https://github.com/piggygang/raffles"
   },
   "instructions": [
     {

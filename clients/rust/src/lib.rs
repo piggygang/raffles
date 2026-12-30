@@ -5,7 +5,7 @@
 //! release:
 //!
 //! ```toml
-//! raffles-client = { git = "https://github.com/piggygang/raffles-program", tag = "v0.1.0" }
+//! raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0" }
 //! ```
 //!
 //! - [`IDL`], [`VERSION`] and [`winner_index`] need no dependency: take them

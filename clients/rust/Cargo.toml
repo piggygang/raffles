@@ -2,7 +2,7 @@
 name = "raffles-client"
 version = "0.1.0"
 description = "PiggyGang Raffles: the program's IDL at one release, and the Rust client Anchor generates from it"
-repository = "https://github.com/piggygang/raffles-program"
+repository = "https://github.com/piggygang/raffles"
 license = "MIT"
 edition = "2021"
 # The indexer and the crank build on Rust 1.90, and take this crate by
