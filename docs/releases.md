@@ -149,10 +149,10 @@ Which release each cluster runs, and every deployment before it.
       "deployments": [
         {
           "version": "0.1.0",
-          "commit": "8d547cb2a1f0c3e4d5b6a798897a6b5c4d3e2f10",
-          "slot": 412345678,
-          "executable_hash": "5f0c…",
-          "idl_sha256": "e423…"
+          "commit": "cb08fdccc19ef2c9cd2b794f866bff15b3029ed6",
+          "slot": 539138648,
+          "executable_hash": "33b0…",
+          "idl_sha256": "c25a…"
         }
       ]
     },
