@@ -4,7 +4,7 @@
 | --- | --- |
 | Date | 2026-11-15 |
 | Code | `idls/raffles.json`, `clients/`, `deployments.json`, `.github/workflows/release.yml`, `.github/actions/idl-drift`, `scripts/version.sh`, `scripts/deployments.sh`, `scripts/idl-drift.sh` |
-| Status | The pipeline, with no release yet. `v0.1.0` comes with the first devnet deploy. |
+| Status | `v0.1.0` is the first release, and devnet runs it. |
 | Built on | The system design's map of who reads the program, the [account model](account-model.md), the [events](events.md) and the [instructions](instructions.md) |
 
 ## Summary
@@ -149,10 +149,10 @@ Which release each cluster runs, and every deployment before it.
       "deployments": [
         {
           "version": "0.1.0",
-          "commit": "8d547cb2a1f0c3e4d5b6a798897a6b5c4d3e2f10",
-          "slot": 412345678,
-          "executable_hash": "5f0c…",
-          "idl_sha256": "e423…"
+          "commit": "cb08fdccc19ef2c9cd2b794f866bff15b3029ed6",
+          "slot": 539138648,
+          "executable_hash": "33b0…",
+          "idl_sha256": "c25a…"
         }
       ]
     },
@@ -268,6 +268,6 @@ Two settings on GitHub are worth making at the same time:
 - **`close_raffle` and `close_core_raffle`.** Landed, and section 2 has what the clients make of them. They gave the interface two instructions and three errors, `RaffleNotOver`, `PrizeInEscrow` and `EntryAccountsOpen`, and no account, type or constant: `RaffleClosed` was in the IDL already, and only its text changed. The TypeScript generator needed no line: the IDL derives the vault from the `raffle` account, as the creates and `request_draw` do, which keeps one `findVaultPda`, and the escrow under the Associated Token program.
 - **A constant that a client's own code names,** as `draw_seed` names `VRF_SEED_PREFIX`. The program's tests build the Rust client from the IDL of record, and `anchor build` compiles those tests to write the IDL. So the constant has to be in `idls/raffles.json` before the client names it: build and copy the IDL first, then write the client's code.
 - **A value that a caller derives and no IDL can say,** as a draw's seed. Write it once in each client, hold both to fixed values that the program's own test has, and say in section 2 what the caller still does itself.
-- **The first release and deployment.** Tag `v0.1.0`, deploy it, and commit `deployments.json`. Then `scripts/fixtures`'s `config` and `raffle` set the program up and take a fixture raffle from its create to its close, which accepts the deploy (the README, "The first deploy"). The indexer takes its `deploy_slot` from the first deployment.
+- **The first deployment's acceptance.** `v0.1.0` is tagged and on devnet, and `deployments.json` records it. `scripts/fixtures`'s `config` and `raffle` have yet to set the program up and take a fixture raffle from its create to its close, which accepts the deploy (the README, "The first deploy"). The indexer takes its `deploy_slot` from the first deployment.
 - **The indexer, the services and the app.** Section 2. The indexer chooses between the typed client and reading `IDL` itself: the first costs 131 crates, the second a decoder.
 - **Mainnet.** The README gives mainnet its own program ID. A release has one IDL, and its `address` is `declare_id!`, devnet's. The clients take another program address per call, but the Rust client's `pda` derives under `ID`. So the mainnet deploy decides between one ID for both clusters and a second build of each release. `deployments.json` already keeps a `program_id` per cluster, and `scripts/deployments.sh record --cluster mainnet-beta` records a mainnet deployment once it has one.
