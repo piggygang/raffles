@@ -193,6 +193,7 @@ raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0" 
 ```
 
 - **No release is tagged yet.** Until `v0.1.0`, take the Rust client at a commit, with `rev = "<sha>"`. Take the TypeScript client from a CI run's `ts-client` artifact, or pack it yourself: `cd clients/ts && npm ci --ignore-scripts && npm run build && npm pack --ignore-scripts`.
+- **The TypeScript client isn't on npm.** Install it by the release's URL, never by its name and a version: a package that npm has under this name isn't this one ([docs/releases.md](docs/releases.md), section 6).
 - **The Rust client builds on Rust 1.90,** and re-exports its `anchor_lang`, so you need no Anchor of your own.
 - **The TypeScript client is ES modules only.** It needs neither `@solana/web3.js` nor a `Buffer` polyfill.
 - **Set a compute-unit limit** on each transaction: what a simulation used, plus 10%. The priority fee is charged on the limit.

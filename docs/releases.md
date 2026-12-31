@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | `raffles.json` | The Anchor IDL: `idls/raffles.json` at the tag, byte for byte | The GitHub release, and the tag's tree |
 | `raffles.so` | The verifiable build, the one `scripts/deploy-devnet.sh` deploys | The GitHub release |
-| `raffles-client.tgz` | The TypeScript client, `@piggygang/raffles-client`: Codama's reading of the IDL, for `@solana/kit` | The GitHub release, and npm once it is switched on (section 6) |
+| `raffles-client.tgz` | The TypeScript client, `@piggygang/raffles-client`: Codama's reading of the IDL, for `@solana/kit` | The GitHub release. It isn't on npm (section 6). |
 | `raffles-client`, the crate | The Rust client: the IDL, and what Anchor's `declare_program!` generates from it | The tag itself: a git dependency |
 | `LICENSE` | The repository's MIT license, which `raffles-client.tgz` has too | The GitHub release, and the tag's tree |
 | `LicenseRef-Metaplex-NFT-1.0.txt` | The Metaplex NFT Open Source License 1.0, of the `mpl-core` and `mpl-token-metadata` that `raffles.so` is built with. It asks for a copy of it with the binary. | The GitHub release, and the tag's tree, in `LICENSES/` |
@@ -79,7 +79,7 @@ raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0",
 "@piggygang/raffles-client": "https://github.com/piggygang/raffles/releases/download/v0.1.0/raffles-client.tgz"
 ```
 
-Once the package is on npm (section 6), the version alone does: `"@piggygang/raffles-client": "0.1.0"`.
+Install it by that URL: the package isn't on npm, so a version alone doesn't find it (section 6).
 
 - **What it has:** an instruction builder and parser for each instruction, a codec for each account, event and type, the errors with their messages, the constants, `RAFFLES_PROGRAM_ADDRESS`, `VERSION`, `EVENT_TAG` with `getEventData` for event instructions, `getDrawSeed` with `findVrfRequestPda` for a draw's request, and `getWinnerIndex` for its winning entry. The IDL itself is `@piggygang/raffles-client/idl.json`.
 - **An instruction's arguments are the IDL's.** `init_config` takes `settings`, a `ConfigSettings`, and `create_raffle` its `terms`, a `RaffleTerms`, as in the Rust client and in the [instructions](instructions.md). Codama's default would spread a struct argument over the instruction and drop its type, so the generator leaves that step out.
@@ -222,14 +222,24 @@ cargo test -p raffles --test integration interface      # after anchor build
 scripts/version.sh check && scripts/deployments.sh check
 ```
 
-## 6. Switching npm on
+## 6. npm: ready, and off
 
-The release workflow always attaches `raffles-client.tgz`, which installs by its URL. Publishing to the npm registry is off until someone with the accounts does this once:
+**The TypeScript client ships as the release's `raffles-client.tgz`, and isn't on npm.** Decided on 2026-12-31.
 
-1. Create the `piggygang` organization on npmjs.com: it owns the `@piggygang` scope. No package exists under it today.
-2. Publish the first version by hand, from the release's tarball: `npm publish raffles-client.tgz --access public`. A trusted publisher can only be added to a package that exists.
-3. In the package's settings, add a trusted publisher: GitHub Actions, organization `piggygang`, repository `raffles`, workflow `release.yml`, with `npm publish` among the allowed actions.
-4. Set the repository variable `NPM_PUBLISH` to `true`.
+- **Why.** The apps that are to use the client are PiggyGang's own, and the tarball's URL is all they need. npm would add an account to look after and a first version published by hand, for no consumer that asks for it.
+- **What would change it:** a consumer outside PiggyGang that wants the package from the registry, or a need for npm's provenance, its signed record of the commit and the workflow that a version was built from.
+- **What stays.** The release workflow keeps the steps that publish to npm, and the `id-token: write` that npm's trusted publishing needs. The steps run only when the repository variable `NPM_PUBLISH` is `true`, and it isn't set.
+- **While it is off, install the client by the tarball's URL,** never by its name and a version. A package that npm has under this name isn't this one.
+
+To switch it on, someone with the accounts does this once:
+
+1. Create the `piggygang` organization on npmjs.com, unless it is there already: it owns the `@piggygang` scope.
+2. Publish the latest release by hand, from its tarball: `npm publish raffles-client.tgz --access public`. A trusted publisher can only be added to a package that exists. That first version has no provenance.
+3. Get the next release ready to tag. [npm drops a trusted publisher](https://docs.npmjs.com/trusted-publishers) that hasn't published within two days of being added, so the next two steps wait for it.
+4. In the package's settings, add the trusted publisher: GitHub Actions, organization `piggygang`, repository `raffles`, workflow `release.yml`, and no environment. Allow `npm publish`, which is what the workflow runs: by default npm allows only `npm stage publish`. npm doesn't check any of this until the first publish, and the names are case-sensitive.
+5. Set the repository variable `NPM_PUBLISH` to `true`, and tag the release. If the two days ran out first, delete the trusted publisher and add it again.
+6. Check that the new version's page on npm shows its provenance. Then, in the package's publishing access, require two-factor authentication and disallow tokens.
+7. Change this document and the README to install by version, and each consumer's `package.json` from the URL to the version.
 
 From then on a tag publishes with a short-lived token from GitHub, and no npm token is stored anywhere.
 
