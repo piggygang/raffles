@@ -11,7 +11,7 @@ This repository is the Anchor program behind PiggyGang Raffles. It is the only s
 | Randomness | ORAO VRF, never a slot hash or a blockhash |
 | NFTs | Metaplex Token Metadata and Metaplex Core, as entries and as prizes |
 | Interface | [`idls/raffles.json`](idls/raffles.json), with a [Rust client](clients/rust) and a [TypeScript client](clients/ts) generated from it |
-| Status | All 21 instructions have landed, every edge case of the spec that the program has a part in has its tests ([docs/edge-cases.md](docs/edge-cases.md)), and the security checklist holds ([docs/security.md](docs/security.md)). No release is tagged and `deployments.json` records no deployment yet: `v0.1.0` comes with the first devnet deploy, which a fixture raffle from its create to its close accepts ([Deploy to devnet](#deploy-to-devnet)). |
+| Status | All 21 instructions have landed, every edge case of the spec that the program has a part in has its tests ([docs/edge-cases.md](docs/edge-cases.md)), and the security checklist holds ([docs/security.md](docs/security.md)). `v0.1.0` is released and devnet runs it, as `deployments.json` records. A fixture raffle, from its create to its close, has yet to accept that deploy ([The first deploy](#the-first-deploy)). |
 
 ## Contents
 
@@ -192,7 +192,6 @@ raffles-client = { git = "https://github.com/piggygang/raffles", tag = "v0.1.0" 
 }
 ```
 
-- **No release is tagged yet.** Until `v0.1.0`, take the Rust client at a commit, with `rev = "<sha>"`. Take the TypeScript client from a CI run's `ts-client` artifact, or pack it yourself: `cd clients/ts && npm ci --ignore-scripts && npm run build && npm pack --ignore-scripts`.
 - **The TypeScript client isn't on npm.** Install it by the release's URL, never by its name and a version: a package that npm has under this name isn't this one ([docs/releases.md](docs/releases.md), section 6).
 - **The Rust client builds on Rust 1.90,** and re-exports its `anchor_lang`, so you need no Anchor of your own.
 - **The TypeScript client is ES modules only.** It needs neither `@solana/web3.js` nor a `Buffer` polyfill.
